@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "xyz.cornerdigital.heavy_sleeper"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

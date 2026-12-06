@@ -28,7 +28,7 @@ plugins {
 android {
     namespace = "xyz.cornerdigital.alarm_engine"
 
-    compileSdk = 36
+    compileSdk = 37
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

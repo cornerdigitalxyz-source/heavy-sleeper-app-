@@ -120,7 +120,11 @@ public class AlarmEnginePlugin: NSObject, FlutterPlugin, AlarmEngineHostApi {
     let urlString: String
     switch checkId {
     case "notifications":
-      urlString = UIApplication.openNotificationSettingsURLString
+      if #available(iOS 16.0, *) {
+        urlString = UIApplication.openNotificationSettingsURLString
+      } else {
+        urlString = UIApplication.openSettingsURLString
+      }
     case "alarmkit_authorization":
       urlString = UIApplication.openSettingsURLString
     default:
