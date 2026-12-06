@@ -1,5 +1,5 @@
 import 'package:alarm_engine/alarm_engine.dart';
-import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,6 +78,8 @@ void main() {
   late AppDatabase db;
 
   setUpAll(() {
+    // Each test opens its own in-memory database.
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('Europe/London'));
   });
@@ -95,6 +97,16 @@ void main() {
   Future<void> finish(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(db.close);
+  }
+
+  /// Lets real async work (database, plugin calls) finish between frames.
+  Future<void> settleAsync(WidgetTester tester) async {
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+    }
   }
 
   Future<void> tallScreen(WidgetTester tester) async {
@@ -226,7 +238,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Work');
     await tester.tap(find.text('Save alarm'));
-    await tester.pumpAndSettle();
+    await settleAsync(tester);
 
     final rows = await tester.runAsync(() => db.select(db.alarms).get());
     expect(rows, hasLength(1));
