@@ -1,0 +1,10 @@
+.DS_Store
+.idea/
+*.iml
+.vscode/
+**/build/
+**/.dart_tool/
+**/local.properties
+**/android/key.properties
+**/android/app/*.jks
+**/ios/Pods/
