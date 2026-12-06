@@ -9,15 +9,74 @@ import UserNotifications
   import AlarmKit
 #endif
 
-/// Native side of the alarm engine on iOS.
-///
-/// Foundation phase: device capabilities and the reliability checklist.
-/// AlarmKit scheduling, the backup alarm chain and App Intents are added in the
-/// alarm-engine phase.
+/// Native side of the alarm engine on iOS: capabilities, reliability checks,
+/// and AlarmKit scheduling with a backup-alarm chain (see AlarmKitEngine).
 public class AlarmEnginePlugin: NSObject, FlutterPlugin, AlarmEngineHostApi {
   public static func register(with registrar: FlutterPluginRegistrar) {
     let instance = AlarmEnginePlugin()
     AlarmEngineHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: instance)
+  }
+
+  // MARK: - Alarms
+
+  private func unsupported() -> PigeonError {
+    PigeonError(code: "unsupported", message: "Alarms need iOS 26 or later", details: nil)
+  }
+
+  func schedule(spec: AlarmSpec) async throws -> Int64 {
+    #if canImport(AlarmKit)
+      if #available(iOS 26.0, *) { return try await AlarmKitEngine.shared.schedule(spec) }
+    #endif
+    throw unsupported()
+  }
+
+  func cancel(alarmId: Int64) async throws {
+    #if canImport(AlarmKit)
+      if #available(iOS 26.0, *) {
+        AlarmKitEngine.shared.cancel(alarmId)
+        return
+      }
+    #endif
+  }
+
+  func scheduledAlarmIds() async throws -> [Int64] {
+    #if canImport(AlarmKit)
+      if #available(iOS 26.0, *) { return await AlarmKitEngine.shared.scheduledIds() }
+    #endif
+    return []
+  }
+
+  func getRingingAlarm() throws -> RingingAlarm? {
+    #if canImport(AlarmKit)
+      if #available(iOS 26.0, *) { return AlarmKitEngine.shared.awaitingChallenge() }
+    #endif
+    return nil
+  }
+
+  func dismiss(alarmId: Int64) async throws {
+    #if canImport(AlarmKit)
+      if #available(iOS 26.0, *) {
+        try await AlarmKitEngine.shared.dismiss(alarmId)
+        return
+      }
+    #endif
+  }
+
+  func snooze(alarmId: Int64) async throws -> Bool {
+    #if canImport(AlarmKit)
+      if #available(iOS 26.0, *) { return try await AlarmKitEngine.shared.snooze(alarmId) }
+    #endif
+    return false
+  }
+
+  func scheduleTest(spec: AlarmSpec, seconds: Int64) async throws {
+    #if canImport(AlarmKit)
+      if #available(iOS 26.0, *) {
+        try await AlarmKitEngine.shared.scheduleTest(spec, seconds: seconds)
+        return
+      }
+    #endif
+    throw unsupported()
   }
 
   // MARK: - Capabilities

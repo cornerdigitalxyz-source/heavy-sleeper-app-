@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/providers/providers.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/alarm/ringing_gate.dart';
 
 class HeavySleeperApp extends ConsumerStatefulWidget {
   const HeavySleeperApp({super.key});
@@ -36,6 +37,8 @@ class _HeavySleeperAppState extends ConsumerState<HeavySleeperApp> {
       darkTheme: AppTheme.dark(),
       themeMode: mode,
       routerConfig: _router,
+      builder: (context, child) =>
+          RingingGate(child: child ?? const SizedBox()),
     );
   }
 }

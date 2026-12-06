@@ -18,18 +18,26 @@ abstract class AlarmEnginePlatform extends PlatformInterface {
     _instance = instance;
   }
 
-  Future<DeviceCapabilities> getCapabilities() =>
-      throw UnimplementedError('getCapabilities() has not been implemented.');
+  Never _missing(String name) =>
+      throw UnimplementedError('$name() has not been implemented.');
 
+  Future<DeviceCapabilities> getCapabilities() => _missing('getCapabilities');
   Future<List<ReliabilityCheck>> getReliabilityChecks() =>
-      throw UnimplementedError(
-        'getReliabilityChecks() has not been implemented.',
-      );
+      _missing('getReliabilityChecks');
+  Future<bool> openSettingsFor(String checkId) => _missing('openSettingsFor');
+  Future<CheckState> requestAlarmAuthorization() =>
+      _missing('requestAlarmAuthorization');
 
-  Future<bool> openSettingsFor(String checkId) =>
-      throw UnimplementedError('openSettingsFor() has not been implemented.');
+  Future<int> schedule(AlarmSpec spec) => _missing('schedule');
+  Future<void> cancel(int alarmId) => _missing('cancel');
+  Future<List<int>> scheduledAlarmIds() => _missing('scheduledAlarmIds');
+  Future<RingingAlarm?> getRingingAlarm() => _missing('getRingingAlarm');
+  Future<void> dismiss(int alarmId) => _missing('dismiss');
+  Future<bool> snooze(int alarmId) => _missing('snooze');
+  Future<void> scheduleTest(AlarmSpec spec, int seconds) =>
+      _missing('scheduleTest');
 
-  Future<CheckState> requestAlarmAuthorization() => throw UnimplementedError(
-    'requestAlarmAuthorization() has not been implemented.',
-  );
+  /// Ringing changes pushed from native code (Android only; iOS returns an
+  /// empty stream and the app polls [getRingingAlarm] on resume).
+  Stream<RingingAlarm?> get ringingChanges => const Stream.empty();
 }

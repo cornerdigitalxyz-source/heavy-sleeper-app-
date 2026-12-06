@@ -4,9 +4,8 @@ import 'package:pigeon/pigeon.dart';
 // After editing this file, regenerate with:
 //   dart run pigeon --input pigeon/messages.dart
 //
-// Phase 5 (foundation) covers device capabilities and the reliability
-// checklist. Alarm scheduling, ringing and backup chains are added in the
-// alarm-engine phase and are NOT implemented yet.
+// Covers device capabilities, the reliability checklist, and alarm
+// scheduling, ringing, snooze, dismissal and backup alarms.
 
 @ConfigurePigeon(
   PigeonOptions(
@@ -102,8 +101,139 @@ class DeviceCapabilities {
   bool alarmKitAvailable;
 }
 
+/// One escalation stage, as the native engine needs it.
+class NativeStage {
+  NativeStage({
+    required this.name,
+    required this.startAfterSeconds,
+    required this.soundId,
+    required this.startVolume,
+    required this.endVolume,
+    required this.rampSeconds,
+    required this.vibrationLevel,
+    required this.torch,
+    required this.screenFlash,
+    required this.requiresChallenge,
+    this.spokenMessage,
+  });
+
+  String name;
+  int startAfterSeconds;
+  String soundId;
+  double startVolume;
+  double endVolume;
+  int rampSeconds;
+
+  /// 0 off, 1 gentle, 2 strong, 3 maximum.
+  int vibrationLevel;
+  bool torch;
+  bool screenFlash;
+  String? spokenMessage;
+  bool requiresChallenge;
+}
+
+/// Everything the native side needs to ring an alarm without Flutter running.
+///
+/// The native side computes ring times from [hour], [minute] and [weekdays]
+/// in the device's current time zone, so it can reschedule repeating alarms,
+/// and recover after reboots and time-zone changes, on its own.
+class AlarmSpec {
+  AlarmSpec({
+    required this.alarmId,
+    required this.label,
+    required this.hour,
+    required this.minute,
+    required this.weekdays,
+    required this.stages,
+    required this.challengeType,
+    required this.challengeDifficulty,
+    required this.snoozeMinutes,
+    required this.maxSnoozes,
+    required this.backupIntervalMinutes,
+    required this.backupCount,
+  });
+
+  int alarmId;
+  String label;
+  int hour;
+  int minute;
+
+  /// ISO weekdays, 1 = Monday. Empty = one-off.
+  List<int> weekdays;
+  List<NativeStage> stages;
+
+  /// none, math, memory
+  String challengeType;
+
+  /// 1 easy, 2 medium, 3 hard.
+  int challengeDifficulty;
+  int snoozeMinutes;
+
+  /// 0 disables snooze.
+  int maxSnoozes;
+
+  /// Backup alarms after the ring time, cancelled only when dismissed in app.
+  int backupIntervalMinutes;
+  int backupCount;
+}
+
+/// An alarm that is ringing, or (iOS) waiting for its wake-up challenge.
+class RingingAlarm {
+  RingingAlarm({
+    required this.alarmId,
+    required this.label,
+    required this.ringAtEpochMs,
+    required this.currentStage,
+    required this.stageCount,
+    required this.screenFlash,
+    required this.challengeType,
+    required this.challengeDifficulty,
+    required this.snoozesLeft,
+    required this.snoozeMinutes,
+  });
+
+  int alarmId;
+  String label;
+  int ringAtEpochMs;
+  int currentStage;
+  int stageCount;
+  bool screenFlash;
+  String challengeType;
+  int challengeDifficulty;
+  int snoozesLeft;
+  int snoozeMinutes;
+}
+
 @HostApi()
 abstract class AlarmEngineHostApi {
+  /// Schedules or replaces an alarm. Returns the next ring time (epoch ms).
+  @async
+  int schedule(AlarmSpec spec);
+
+  @async
+  void cancel(int alarmId);
+
+  /// Ids of alarms the native side currently has scheduled.
+  @async
+  List<int> scheduledAlarmIds();
+
+  /// The alarm that is ringing or awaiting its challenge, if any.
+  RingingAlarm? getRingingAlarm();
+
+  /// Called after the wake-up challenge is passed. Stops sound and backups,
+  /// and schedules the next occurrence of a repeating alarm.
+  @async
+  void dismiss(int alarmId);
+
+  /// Returns false if no snoozes are left.
+  @async
+  bool snooze(int alarmId);
+
+  /// Rings [alarmId]'s escalation in [seconds] seconds, for the "test my
+  /// alarm" button. Uses the same path as a real alarm.
+  @async
+  void scheduleTest(AlarmSpec spec, int seconds);
+
   DeviceCapabilities getCapabilities();
 
   /// Current state of every reliability item for this platform.
@@ -117,4 +247,10 @@ abstract class AlarmEngineHostApi {
   /// Android: returns the exact-alarm state without prompting.
   @async
   CheckState requestAlarmAuthorization();
+}
+
+@FlutterApi()
+abstract class AlarmEngineFlutterApi {
+  /// The native side started ringing, or moved to a new stage.
+  void onRingingChanged(RingingAlarm? alarm);
 }

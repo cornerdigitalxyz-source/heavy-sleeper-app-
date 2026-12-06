@@ -1,6 +1,9 @@
 import 'package:alarm_engine/alarm_engine.dart';
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart' show StateProvider;
 
+import '../../features/alarm/data/alarm_service.dart';
 import '../db/database.dart';
 
 /// Overridden in main() and in tests.
@@ -63,4 +66,23 @@ final enabledAlarmsProvider = StreamProvider<List<Alarm>>(
 
 final recentSleepProvider = StreamProvider<List<SleepSession>>(
   (ref) => ref.watch(databaseProvider).watchRecentSleep(),
+);
+
+final alarmServiceProvider = Provider<AlarmService>(
+  (ref) =>
+      AlarmService(ref.watch(databaseProvider), ref.watch(alarmEngineProvider)),
+);
+
+final allAlarmsProvider = StreamProvider<List<Alarm>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return (db.select(db.alarms)..orderBy([
+        (t) => OrderingTerm.asc(t.hour),
+        (t) => OrderingTerm.asc(t.minute),
+      ]))
+      .watch();
+});
+
+/// Problems from the last reconcile (for example, permission revoked).
+final alarmSyncProblemsProvider = StateProvider<List<String>>(
+  (ref) => const [],
 );
