@@ -228,7 +228,7 @@ import SwiftUI
         let at = date.addingTimeInterval(interval * Double(i + 1))
         try await scheduleOS(
           id: id, schedule: .fixed(at),
-          title: "Backup alarm: open Heavy Sleeper and finish your wake-up challenge")
+          title: "Backup alarm: open Wakara and finish your wake-up challenge")
         ids.append(id)
       }
       return ids

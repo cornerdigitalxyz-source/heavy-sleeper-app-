@@ -31,7 +31,7 @@ class _HeavySleeperAppState extends ConsumerState<HeavySleeperApp> {
       _ => ThemeMode.dark,
     };
     return MaterialApp.router(
-      title: 'Heavy Sleeper',
+      title: 'Wakara',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>NSAlarmKitUsageDescription</key>
-	<string>Heavy Sleeper schedules the wake-up alarms you create, so they ring even in silent mode and Focus.</string>
+	<string>Wakara schedules the wake-up alarms you create, so they ring even in silent mode and Focus.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Heavy Sleeper</string>
+	<string>Wakara</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

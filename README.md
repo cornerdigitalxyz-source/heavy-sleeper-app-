@@ -1,4 +1,4 @@
-# Heavy Sleeper
+# Wakara
 
 A sleep and wake-up app for Android and iOS, built for people who sleep through ordinary alarms.
 
