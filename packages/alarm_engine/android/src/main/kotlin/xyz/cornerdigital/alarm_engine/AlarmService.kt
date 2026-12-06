@@ -7,6 +7,7 @@ import android.content.pm.ServiceInfo
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.net.Uri
@@ -30,6 +31,7 @@ class AlarmService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var audio: AudioManager
     private var player: MediaPlayer? = null
+    private var focusRequest: AudioFocusRequest? = null
     private var playingSound: String? = null
     private var originalAlarmVolume: Int? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -84,6 +86,7 @@ class AlarmService : Service() {
         startInForeground(stored)
         acquireWakeLock()
         originalAlarmVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+        takeAudioFocus()
         val stages = stored.spec.stages
         if (fromBackup) {
             enterStage(stages.lastIndex)
@@ -350,8 +353,33 @@ class AlarmService : Service() {
         stopSelfCleanly()
     }
 
+    /**
+     * Takes lasting audio focus so other audio, including Wakara's own sleep
+     * sounds, stops for the alarm and does not resume by itself afterwards.
+     */
+    private fun takeAudioFocus() {
+        if (focusRequest != null) return
+        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            .setOnAudioFocusChangeListener { /* the alarm keeps ringing regardless */ }
+            .build()
+        audio.requestAudioFocus(request)
+        focusRequest = request
+    }
+
+    private fun releaseAudioFocus() {
+        focusRequest?.let { audio.abandonAudioFocusRequest(it) }
+        focusRequest = null
+    }
+
     private fun stopEffects() {
         handler.removeCallbacksAndMessages(null)
+        releaseAudioFocus()
         player?.release()
         player = null
         playingSound = null

@@ -7,6 +7,8 @@ import 'package:timezone/timezone.dart' as tz;
 import 'app.dart';
 import 'core/db/database.dart';
 import 'core/providers/providers.dart';
+import 'features/sleep/sounds/mixer_controller.dart';
+import 'features/sleep/sounds/sleep_audio_handler.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,9 +21,13 @@ Future<void> main() async {
   }
 
   final db = AppDatabase();
+  final audioHandler = await SleepAudioHandler.start();
   runApp(
     ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db)],
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        sleepAudioHandlerProvider.overrideWithValue(audioHandler),
+      ],
       child: const HeavySleeperApp(),
     ),
   );

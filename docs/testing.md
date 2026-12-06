@@ -41,3 +41,19 @@ Use "Test my alarm in 1 minute" for quick runs, and a real alarm 2 minutes ahead
 | 14 | Delete an alarm while it rings | Ringing stops | Ringing stops |
 
 Record results per device (brand, model, OS version) in the release notes.
+
+## Sleep sound checks (real phones, before each release)
+
+| # | Scenario | Expected (both platforms unless noted) |
+| --- | --- | --- |
+| 1 | Play a mix of 3 sounds, lock the phone for 10 minutes | Keeps playing; controls on the lock screen and (Android) in the notification |
+| 2 | Listen to each sound for 2 minutes | No click or gap where the loop restarts |
+| 3 | Sleep timer 15 min, fade 5 min | Volume starts falling at 10 min, silent and stopped at 15 min |
+| 4 | Alarm set 5 minutes ahead, "Stop before my alarm" on | Sounds fade and stop one minute before; the alarm rings normally |
+| 5 | "Stop before my alarm" off, alarm rings while sounds play | Sounds stop at once; they do not come back after dismissing the alarm |
+| 6 | Unplug wired headphones or disconnect Bluetooth while playing | Sounds pause; nothing plays from the loudspeaker |
+| 7 | Phone call during playback | Sounds pause, then resume after the call |
+| 8 | Swipe the app away while playing | Android: notification stays and sound continues until stopped. iPhone: sound stops (expected) |
+| 9 | Save a mix, restart the phone, open the app | Mix is listed under "Yours"; last mix is selected but not playing |
+| 10 | Guided story with sounds underneath | Voice is clear over the sounds; sounds continue after the story ends |
+| 11 | Breathing, 2 minutes, haptics on | Circle grows and shrinks in time; a light tap at each change (phones with haptics) |
