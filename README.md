@@ -2,6 +2,8 @@
 
 A sleep and wake-up app for Android and iOS, built for people who sleep through ordinary alarms.
 
+Runs on Android 9 (API 28) and later, and iOS 26 and later. App ID: `xyz.cornerdigital.wakara`.
+
 Plan, platform research and feature spec: see the Phase 1 document linked in the project thread.
 
 ## Status

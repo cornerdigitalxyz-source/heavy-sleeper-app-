@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "xyz.cornerdigital.heavy_sleeper"
+    namespace = "xyz.cornerdigital.wakara"
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "xyz.cornerdigital.heavy_sleeper"
+        applicationId = "xyz.cornerdigital.wakara"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 28 // Android 9: needed for Health Connect
