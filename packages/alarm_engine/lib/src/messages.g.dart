@@ -34,6 +34,20 @@ Object? _extractReplyValueOrThrow(
   return replyList.firstOrNull;
 }
 
+List<Object?> wrapResponse({
+  Object? result,
+  PlatformException? error,
+  bool empty = false,
+}) {
+  if (empty) {
+    return <Object?>[];
+  }
+  if (error == null) {
+    return <Object?>[result];
+  }
+  return <Object?>[error.code, error.message, error.details];
+}
+
 bool _deepEquals(Object? a, Object? b) {
   if (identical(a, b)) {
     return true;
@@ -314,6 +328,337 @@ class DeviceCapabilities {
   }
 }
 
+/// One escalation stage, as the native engine needs it.
+class NativeStage {
+  NativeStage({
+    required this.name,
+    required this.startAfterSeconds,
+    required this.soundId,
+    required this.startVolume,
+    required this.endVolume,
+    required this.rampSeconds,
+    required this.vibrationLevel,
+    required this.torch,
+    required this.screenFlash,
+    this.spokenMessage,
+    required this.requiresChallenge,
+  });
+
+  String name;
+
+  int startAfterSeconds;
+
+  String soundId;
+
+  double startVolume;
+
+  double endVolume;
+
+  int rampSeconds;
+
+  /// 0 off, 1 gentle, 2 strong, 3 maximum.
+  int vibrationLevel;
+
+  bool torch;
+
+  bool screenFlash;
+
+  String? spokenMessage;
+
+  bool requiresChallenge;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      name,
+      startAfterSeconds,
+      soundId,
+      startVolume,
+      endVolume,
+      rampSeconds,
+      vibrationLevel,
+      torch,
+      screenFlash,
+      spokenMessage,
+      requiresChallenge,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static NativeStage decode(Object result) {
+    result as List<Object?>;
+    return NativeStage(
+      name: result[0]! as String,
+      startAfterSeconds: result[1]! as int,
+      soundId: result[2]! as String,
+      startVolume: result[3]! as double,
+      endVolume: result[4]! as double,
+      rampSeconds: result[5]! as int,
+      vibrationLevel: result[6]! as int,
+      torch: result[7]! as bool,
+      screenFlash: result[8]! as bool,
+      spokenMessage: result[9] as String?,
+      requiresChallenge: result[10]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! NativeStage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(name, other.name) &&
+        _deepEquals(startAfterSeconds, other.startAfterSeconds) &&
+        _deepEquals(soundId, other.soundId) &&
+        _deepEquals(startVolume, other.startVolume) &&
+        _deepEquals(endVolume, other.endVolume) &&
+        _deepEquals(rampSeconds, other.rampSeconds) &&
+        _deepEquals(vibrationLevel, other.vibrationLevel) &&
+        _deepEquals(torch, other.torch) &&
+        _deepEquals(screenFlash, other.screenFlash) &&
+        _deepEquals(spokenMessage, other.spokenMessage) &&
+        _deepEquals(requiresChallenge, other.requiresChallenge);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'NativeStage(name: $name, startAfterSeconds: $startAfterSeconds, soundId: $soundId, startVolume: $startVolume, endVolume: $endVolume, rampSeconds: $rampSeconds, vibrationLevel: $vibrationLevel, torch: $torch, screenFlash: $screenFlash, spokenMessage: $spokenMessage, requiresChallenge: $requiresChallenge)';
+  }
+}
+
+/// Everything the native side needs to ring an alarm without Flutter running.
+///
+/// The native side computes ring times from [hour], [minute] and [weekdays]
+/// in the device's current time zone, so it can reschedule repeating alarms,
+/// and recover after reboots and time-zone changes, on its own.
+class AlarmSpec {
+  AlarmSpec({
+    required this.alarmId,
+    required this.label,
+    required this.hour,
+    required this.minute,
+    required this.weekdays,
+    required this.stages,
+    required this.challengeType,
+    required this.challengeDifficulty,
+    required this.snoozeMinutes,
+    required this.maxSnoozes,
+    required this.backupIntervalMinutes,
+    required this.backupCount,
+  });
+
+  int alarmId;
+
+  String label;
+
+  int hour;
+
+  int minute;
+
+  /// ISO weekdays, 1 = Monday. Empty = one-off.
+  List<int> weekdays;
+
+  List<NativeStage> stages;
+
+  /// none, math, memory
+  String challengeType;
+
+  /// 1 easy, 2 medium, 3 hard.
+  int challengeDifficulty;
+
+  int snoozeMinutes;
+
+  /// 0 disables snooze.
+  int maxSnoozes;
+
+  /// Backup alarms after the ring time, cancelled only when dismissed in app.
+  int backupIntervalMinutes;
+
+  int backupCount;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      alarmId,
+      label,
+      hour,
+      minute,
+      weekdays,
+      stages,
+      challengeType,
+      challengeDifficulty,
+      snoozeMinutes,
+      maxSnoozes,
+      backupIntervalMinutes,
+      backupCount,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static AlarmSpec decode(Object result) {
+    result as List<Object?>;
+    return AlarmSpec(
+      alarmId: result[0]! as int,
+      label: result[1]! as String,
+      hour: result[2]! as int,
+      minute: result[3]! as int,
+      weekdays: (result[4]! as List<Object?>).cast<int>(),
+      stages: (result[5]! as List<Object?>).cast<NativeStage>(),
+      challengeType: result[6]! as String,
+      challengeDifficulty: result[7]! as int,
+      snoozeMinutes: result[8]! as int,
+      maxSnoozes: result[9]! as int,
+      backupIntervalMinutes: result[10]! as int,
+      backupCount: result[11]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! AlarmSpec || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(alarmId, other.alarmId) &&
+        _deepEquals(label, other.label) &&
+        _deepEquals(hour, other.hour) &&
+        _deepEquals(minute, other.minute) &&
+        _deepEquals(weekdays, other.weekdays) &&
+        _deepEquals(stages, other.stages) &&
+        _deepEquals(challengeType, other.challengeType) &&
+        _deepEquals(challengeDifficulty, other.challengeDifficulty) &&
+        _deepEquals(snoozeMinutes, other.snoozeMinutes) &&
+        _deepEquals(maxSnoozes, other.maxSnoozes) &&
+        _deepEquals(backupIntervalMinutes, other.backupIntervalMinutes) &&
+        _deepEquals(backupCount, other.backupCount);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'AlarmSpec(alarmId: $alarmId, label: $label, hour: $hour, minute: $minute, weekdays: $weekdays, stages: $stages, challengeType: $challengeType, challengeDifficulty: $challengeDifficulty, snoozeMinutes: $snoozeMinutes, maxSnoozes: $maxSnoozes, backupIntervalMinutes: $backupIntervalMinutes, backupCount: $backupCount)';
+  }
+}
+
+/// An alarm that is ringing, or (iOS) waiting for its wake-up challenge.
+class RingingAlarm {
+  RingingAlarm({
+    required this.alarmId,
+    required this.label,
+    required this.ringAtEpochMs,
+    required this.currentStage,
+    required this.stageCount,
+    required this.screenFlash,
+    required this.challengeType,
+    required this.challengeDifficulty,
+    required this.snoozesLeft,
+    required this.snoozeMinutes,
+  });
+
+  int alarmId;
+
+  String label;
+
+  int ringAtEpochMs;
+
+  int currentStage;
+
+  int stageCount;
+
+  bool screenFlash;
+
+  String challengeType;
+
+  int challengeDifficulty;
+
+  int snoozesLeft;
+
+  int snoozeMinutes;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      alarmId,
+      label,
+      ringAtEpochMs,
+      currentStage,
+      stageCount,
+      screenFlash,
+      challengeType,
+      challengeDifficulty,
+      snoozesLeft,
+      snoozeMinutes,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static RingingAlarm decode(Object result) {
+    result as List<Object?>;
+    return RingingAlarm(
+      alarmId: result[0]! as int,
+      label: result[1]! as String,
+      ringAtEpochMs: result[2]! as int,
+      currentStage: result[3]! as int,
+      stageCount: result[4]! as int,
+      screenFlash: result[5]! as bool,
+      challengeType: result[6]! as String,
+      challengeDifficulty: result[7]! as int,
+      snoozesLeft: result[8]! as int,
+      snoozeMinutes: result[9]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! RingingAlarm || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(alarmId, other.alarmId) &&
+        _deepEquals(label, other.label) &&
+        _deepEquals(ringAtEpochMs, other.ringAtEpochMs) &&
+        _deepEquals(currentStage, other.currentStage) &&
+        _deepEquals(stageCount, other.stageCount) &&
+        _deepEquals(screenFlash, other.screenFlash) &&
+        _deepEquals(challengeType, other.challengeType) &&
+        _deepEquals(challengeDifficulty, other.challengeDifficulty) &&
+        _deepEquals(snoozesLeft, other.snoozesLeft) &&
+        _deepEquals(snoozeMinutes, other.snoozeMinutes);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'RingingAlarm(alarmId: $alarmId, label: $label, ringAtEpochMs: $ringAtEpochMs, currentStage: $currentStage, stageCount: $stageCount, screenFlash: $screenFlash, challengeType: $challengeType, challengeDifficulty: $challengeDifficulty, snoozesLeft: $snoozesLeft, snoozeMinutes: $snoozeMinutes)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -330,6 +675,15 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is DeviceCapabilities) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
+    } else if (value is NativeStage) {
+      buffer.putUint8(132);
+      writeValue(buffer, value.encode());
+    } else if (value is AlarmSpec) {
+      buffer.putUint8(133);
+      writeValue(buffer, value.encode());
+    } else if (value is RingingAlarm) {
+      buffer.putUint8(134);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -345,6 +699,12 @@ class _PigeonCodec extends StandardMessageCodec {
         return ReliabilityCheck.decode(readValue(buffer)!);
       case 131:
         return DeviceCapabilities.decode(readValue(buffer)!);
+      case 132:
+        return NativeStage.decode(readValue(buffer)!);
+      case 133:
+        return AlarmSpec.decode(readValue(buffer)!);
+      case 134:
+        return RingingAlarm.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -367,6 +727,147 @@ class AlarmEngineHostApi {
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
+
+  /// Schedules or replaces an alarm. Returns the next ring time (epoch ms).
+  Future<int> schedule(AlarmSpec spec) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.schedule$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[spec],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as int;
+  }
+
+  Future<void> cancel(int alarmId) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.cancel$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[alarmId],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Ids of alarms the native side currently has scheduled.
+  Future<List<int>> scheduledAlarmIds() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.scheduledAlarmIds$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<int>();
+  }
+
+  /// The alarm that is ringing or awaiting its challenge, if any.
+  Future<RingingAlarm?> getRingingAlarm() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.getRingingAlarm$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as RingingAlarm?;
+  }
+
+  /// Called after the wake-up challenge is passed. Stops sound and backups,
+  /// and schedules the next occurrence of a repeating alarm.
+  Future<void> dismiss(int alarmId) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.dismiss$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[alarmId],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Returns false if no snoozes are left.
+  Future<bool> snooze(int alarmId) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.snooze$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[alarmId],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// Rings [alarmId]'s escalation in [seconds] seconds, for the "test my
+  /// alarm" button. Uses the same path as a real alarm.
+  Future<void> scheduleTest(AlarmSpec spec, int seconds) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.scheduleTest$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[spec, seconds],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
 
   Future<DeviceCapabilities> getCapabilities() async {
     final pigeonVar_channelName =
@@ -444,5 +945,47 @@ class AlarmEngineHostApi {
       isNullValid: false,
     );
     return pigeonVar_replyValue! as CheckState;
+  }
+}
+
+abstract class AlarmEngineFlutterApi {
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  /// The native side started ringing, or moved to a new stage.
+  void onRingingChanged(RingingAlarm? alarm);
+
+  static void setUp(
+    AlarmEngineFlutterApi? api, {
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) {
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty
+        ? '.$messageChannelSuffix'
+        : '';
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.alarm_engine.AlarmEngineFlutterApi.onRingingChanged$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final RingingAlarm? arg_alarm = args[0] as RingingAlarm?;
+          try {
+            api.onRingingChanged(arg_alarm);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
   }
 }

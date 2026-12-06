@@ -55,6 +55,10 @@ private func wrapError(_ error: Any) -> [Any?] {
   ]
 }
 
+private func createConnectionError(withChannelName channelName: String) -> PigeonError {
+  return PigeonError(code: "channel-error", message: "Unable to establish connection on channel: '\(channelName)'.", details: "")
+}
+
 enum MessagesPigeonInternal {
   static func isNullish(_ value: Any?) -> Bool {
     guard let innerValue = value else {
@@ -365,6 +369,277 @@ struct DeviceCapabilities: Hashable, CustomStringConvertible {
   }
 }
 
+/// One escalation stage, as the native engine needs it.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct NativeStage: Hashable, CustomStringConvertible {
+  var name: String
+  var startAfterSeconds: Int64
+  var soundId: String
+  var startVolume: Double
+  var endVolume: Double
+  var rampSeconds: Int64
+  /// 0 off, 1 gentle, 2 strong, 3 maximum.
+  var vibrationLevel: Int64
+  var torch: Bool
+  var screenFlash: Bool
+  var spokenMessage: String? = nil
+  var requiresChallenge: Bool
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> NativeStage? {
+    let name = pigeonVar_list[0] as! String
+    let startAfterSeconds = pigeonVar_list[1] as! Int64
+    let soundId = pigeonVar_list[2] as! String
+    let startVolume = pigeonVar_list[3] as! Double
+    let endVolume = pigeonVar_list[4] as! Double
+    let rampSeconds = pigeonVar_list[5] as! Int64
+    let vibrationLevel = pigeonVar_list[6] as! Int64
+    let torch = pigeonVar_list[7] as! Bool
+    let screenFlash = pigeonVar_list[8] as! Bool
+    let spokenMessage: String? = nilOrValue(pigeonVar_list[9])
+    let requiresChallenge = pigeonVar_list[10] as! Bool
+
+    return NativeStage(
+      name: name,
+      startAfterSeconds: startAfterSeconds,
+      soundId: soundId,
+      startVolume: startVolume,
+      endVolume: endVolume,
+      rampSeconds: rampSeconds,
+      vibrationLevel: vibrationLevel,
+      torch: torch,
+      screenFlash: screenFlash,
+      spokenMessage: spokenMessage,
+      requiresChallenge: requiresChallenge
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      name,
+      startAfterSeconds,
+      soundId,
+      startVolume,
+      endVolume,
+      rampSeconds,
+      vibrationLevel,
+      torch,
+      screenFlash,
+      spokenMessage,
+      requiresChallenge,
+    ]
+  }
+  static func == (lhs: NativeStage, rhs: NativeStage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.name, rhs.name) && MessagesPigeonInternal.deepEquals(lhs.startAfterSeconds, rhs.startAfterSeconds) && MessagesPigeonInternal.deepEquals(lhs.soundId, rhs.soundId) && MessagesPigeonInternal.deepEquals(lhs.startVolume, rhs.startVolume) && MessagesPigeonInternal.deepEquals(lhs.endVolume, rhs.endVolume) && MessagesPigeonInternal.deepEquals(lhs.rampSeconds, rhs.rampSeconds) && MessagesPigeonInternal.deepEquals(lhs.vibrationLevel, rhs.vibrationLevel) && MessagesPigeonInternal.deepEquals(lhs.torch, rhs.torch) && MessagesPigeonInternal.deepEquals(lhs.screenFlash, rhs.screenFlash) && MessagesPigeonInternal.deepEquals(lhs.spokenMessage, rhs.spokenMessage) && MessagesPigeonInternal.deepEquals(lhs.requiresChallenge, rhs.requiresChallenge)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("NativeStage")
+    MessagesPigeonInternal.deepHash(value: name, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: startAfterSeconds, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: soundId, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: startVolume, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: endVolume, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: rampSeconds, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: vibrationLevel, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: torch, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: screenFlash, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: spokenMessage, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: requiresChallenge, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "NativeStage(name: \(String(describing: name)), startAfterSeconds: \(String(describing: startAfterSeconds)), soundId: \(String(describing: soundId)), startVolume: \(String(describing: startVolume)), endVolume: \(String(describing: endVolume)), rampSeconds: \(String(describing: rampSeconds)), vibrationLevel: \(String(describing: vibrationLevel)), torch: \(String(describing: torch)), screenFlash: \(String(describing: screenFlash)), spokenMessage: \(String(describing: spokenMessage)), requiresChallenge: \(String(describing: requiresChallenge)))"
+  }
+}
+
+/// Everything the native side needs to ring an alarm without Flutter running.
+///
+/// The native side computes ring times from [hour], [minute] and [weekdays]
+/// in the device's current time zone, so it can reschedule repeating alarms,
+/// and recover after reboots and time-zone changes, on its own.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct AlarmSpec: Hashable, CustomStringConvertible {
+  var alarmId: Int64
+  var label: String
+  var hour: Int64
+  var minute: Int64
+  /// ISO weekdays, 1 = Monday. Empty = one-off.
+  var weekdays: [Int64]
+  var stages: [NativeStage]
+  /// none, math, memory
+  var challengeType: String
+  /// 1 easy, 2 medium, 3 hard.
+  var challengeDifficulty: Int64
+  var snoozeMinutes: Int64
+  /// 0 disables snooze.
+  var maxSnoozes: Int64
+  /// Backup alarms after the ring time, cancelled only when dismissed in app.
+  var backupIntervalMinutes: Int64
+  var backupCount: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> AlarmSpec? {
+    let alarmId = pigeonVar_list[0] as! Int64
+    let label = pigeonVar_list[1] as! String
+    let hour = pigeonVar_list[2] as! Int64
+    let minute = pigeonVar_list[3] as! Int64
+    let weekdays = pigeonVar_list[4] as! [Int64]
+    let stages = pigeonVar_list[5] as! [NativeStage]
+    let challengeType = pigeonVar_list[6] as! String
+    let challengeDifficulty = pigeonVar_list[7] as! Int64
+    let snoozeMinutes = pigeonVar_list[8] as! Int64
+    let maxSnoozes = pigeonVar_list[9] as! Int64
+    let backupIntervalMinutes = pigeonVar_list[10] as! Int64
+    let backupCount = pigeonVar_list[11] as! Int64
+
+    return AlarmSpec(
+      alarmId: alarmId,
+      label: label,
+      hour: hour,
+      minute: minute,
+      weekdays: weekdays,
+      stages: stages,
+      challengeType: challengeType,
+      challengeDifficulty: challengeDifficulty,
+      snoozeMinutes: snoozeMinutes,
+      maxSnoozes: maxSnoozes,
+      backupIntervalMinutes: backupIntervalMinutes,
+      backupCount: backupCount
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      alarmId,
+      label,
+      hour,
+      minute,
+      weekdays,
+      stages,
+      challengeType,
+      challengeDifficulty,
+      snoozeMinutes,
+      maxSnoozes,
+      backupIntervalMinutes,
+      backupCount,
+    ]
+  }
+  static func == (lhs: AlarmSpec, rhs: AlarmSpec) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.alarmId, rhs.alarmId) && MessagesPigeonInternal.deepEquals(lhs.label, rhs.label) && MessagesPigeonInternal.deepEquals(lhs.hour, rhs.hour) && MessagesPigeonInternal.deepEquals(lhs.minute, rhs.minute) && MessagesPigeonInternal.deepEquals(lhs.weekdays, rhs.weekdays) && MessagesPigeonInternal.deepEquals(lhs.stages, rhs.stages) && MessagesPigeonInternal.deepEquals(lhs.challengeType, rhs.challengeType) && MessagesPigeonInternal.deepEquals(lhs.challengeDifficulty, rhs.challengeDifficulty) && MessagesPigeonInternal.deepEquals(lhs.snoozeMinutes, rhs.snoozeMinutes) && MessagesPigeonInternal.deepEquals(lhs.maxSnoozes, rhs.maxSnoozes) && MessagesPigeonInternal.deepEquals(lhs.backupIntervalMinutes, rhs.backupIntervalMinutes) && MessagesPigeonInternal.deepEquals(lhs.backupCount, rhs.backupCount)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("AlarmSpec")
+    MessagesPigeonInternal.deepHash(value: alarmId, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: label, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: hour, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: minute, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: weekdays, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: stages, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: challengeType, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: challengeDifficulty, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: snoozeMinutes, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: maxSnoozes, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: backupIntervalMinutes, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: backupCount, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "AlarmSpec(alarmId: \(String(describing: alarmId)), label: \(String(describing: label)), hour: \(String(describing: hour)), minute: \(String(describing: minute)), weekdays: \(String(describing: weekdays)), stages: \(String(describing: stages)), challengeType: \(String(describing: challengeType)), challengeDifficulty: \(String(describing: challengeDifficulty)), snoozeMinutes: \(String(describing: snoozeMinutes)), maxSnoozes: \(String(describing: maxSnoozes)), backupIntervalMinutes: \(String(describing: backupIntervalMinutes)), backupCount: \(String(describing: backupCount)))"
+  }
+}
+
+/// An alarm that is ringing, or (iOS) waiting for its wake-up challenge.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct RingingAlarm: Hashable, CustomStringConvertible {
+  var alarmId: Int64
+  var label: String
+  var ringAtEpochMs: Int64
+  var currentStage: Int64
+  var stageCount: Int64
+  var screenFlash: Bool
+  var challengeType: String
+  var challengeDifficulty: Int64
+  var snoozesLeft: Int64
+  var snoozeMinutes: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> RingingAlarm? {
+    let alarmId = pigeonVar_list[0] as! Int64
+    let label = pigeonVar_list[1] as! String
+    let ringAtEpochMs = pigeonVar_list[2] as! Int64
+    let currentStage = pigeonVar_list[3] as! Int64
+    let stageCount = pigeonVar_list[4] as! Int64
+    let screenFlash = pigeonVar_list[5] as! Bool
+    let challengeType = pigeonVar_list[6] as! String
+    let challengeDifficulty = pigeonVar_list[7] as! Int64
+    let snoozesLeft = pigeonVar_list[8] as! Int64
+    let snoozeMinutes = pigeonVar_list[9] as! Int64
+
+    return RingingAlarm(
+      alarmId: alarmId,
+      label: label,
+      ringAtEpochMs: ringAtEpochMs,
+      currentStage: currentStage,
+      stageCount: stageCount,
+      screenFlash: screenFlash,
+      challengeType: challengeType,
+      challengeDifficulty: challengeDifficulty,
+      snoozesLeft: snoozesLeft,
+      snoozeMinutes: snoozeMinutes
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      alarmId,
+      label,
+      ringAtEpochMs,
+      currentStage,
+      stageCount,
+      screenFlash,
+      challengeType,
+      challengeDifficulty,
+      snoozesLeft,
+      snoozeMinutes,
+    ]
+  }
+  static func == (lhs: RingingAlarm, rhs: RingingAlarm) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.alarmId, rhs.alarmId) && MessagesPigeonInternal.deepEquals(lhs.label, rhs.label) && MessagesPigeonInternal.deepEquals(lhs.ringAtEpochMs, rhs.ringAtEpochMs) && MessagesPigeonInternal.deepEquals(lhs.currentStage, rhs.currentStage) && MessagesPigeonInternal.deepEquals(lhs.stageCount, rhs.stageCount) && MessagesPigeonInternal.deepEquals(lhs.screenFlash, rhs.screenFlash) && MessagesPigeonInternal.deepEquals(lhs.challengeType, rhs.challengeType) && MessagesPigeonInternal.deepEquals(lhs.challengeDifficulty, rhs.challengeDifficulty) && MessagesPigeonInternal.deepEquals(lhs.snoozesLeft, rhs.snoozesLeft) && MessagesPigeonInternal.deepEquals(lhs.snoozeMinutes, rhs.snoozeMinutes)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("RingingAlarm")
+    MessagesPigeonInternal.deepHash(value: alarmId, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: label, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: ringAtEpochMs, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: currentStage, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: stageCount, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: screenFlash, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: challengeType, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: challengeDifficulty, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: snoozesLeft, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: snoozeMinutes, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "RingingAlarm(alarmId: \(String(describing: alarmId)), label: \(String(describing: label)), ringAtEpochMs: \(String(describing: ringAtEpochMs)), currentStage: \(String(describing: currentStage)), stageCount: \(String(describing: stageCount)), screenFlash: \(String(describing: screenFlash)), challengeType: \(String(describing: challengeType)), challengeDifficulty: \(String(describing: challengeDifficulty)), snoozesLeft: \(String(describing: snoozesLeft)), snoozeMinutes: \(String(describing: snoozeMinutes)))"
+  }
+}
+
 private class MessagesPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
@@ -378,6 +653,12 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
       return ReliabilityCheck.fromList(self.readValue() as! [Any?])
     case 131:
       return DeviceCapabilities.fromList(self.readValue() as! [Any?])
+    case 132:
+      return NativeStage.fromList(self.readValue() as! [Any?])
+    case 133:
+      return AlarmSpec.fromList(self.readValue() as! [Any?])
+    case 134:
+      return RingingAlarm.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -394,6 +675,15 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
       super.writeValue(value.toList())
     } else if let value = value as? DeviceCapabilities {
       super.writeByte(131)
+      super.writeValue(value.toList())
+    } else if let value = value as? NativeStage {
+      super.writeByte(132)
+      super.writeValue(value.toList())
+    } else if let value = value as? AlarmSpec {
+      super.writeByte(133)
+      super.writeValue(value.toList())
+    } else if let value = value as? RingingAlarm {
+      super.writeByte(134)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -418,6 +708,21 @@ class MessagesPigeonCodec: FlutterStandardMessageCodec, @unchecked Sendable {
 
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol AlarmEngineHostApi {
+  /// Schedules or replaces an alarm. Returns the next ring time (epoch ms).
+  func schedule(spec: AlarmSpec) async throws -> Int64
+  func cancel(alarmId: Int64) async throws
+  /// Ids of alarms the native side currently has scheduled.
+  func scheduledAlarmIds() async throws -> [Int64]
+  /// The alarm that is ringing or awaiting its challenge, if any.
+  func getRingingAlarm() throws -> RingingAlarm?
+  /// Called after the wake-up challenge is passed. Stops sound and backups,
+  /// and schedules the next occurrence of a repeating alarm.
+  func dismiss(alarmId: Int64) async throws
+  /// Returns false if no snoozes are left.
+  func snooze(alarmId: Int64) async throws -> Bool
+  /// Rings [alarmId]'s escalation in [seconds] seconds, for the "test my
+  /// alarm" button. Uses the same path as a real alarm.
+  func scheduleTest(spec: AlarmSpec, seconds: Int64) async throws
   func getCapabilities() throws -> DeviceCapabilities
   /// Current state of every reliability item for this platform.
   func getReliabilityChecks() async throws -> [ReliabilityCheck]
@@ -434,6 +739,128 @@ class AlarmEngineHostApiSetup {
   /// Sets up an instance of `AlarmEngineHostApi` to handle messages through the `binaryMessenger`.
   static func setUp(binaryMessenger: FlutterBinaryMessenger, api: AlarmEngineHostApi?, messageChannelSuffix: String = "") {
     let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    /// Schedules or replaces an alarm. Returns the next ring time (epoch ms).
+    let scheduleChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.schedule\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      scheduleChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let specArg = args[0] as! AlarmSpec
+        Task { @MainActor in
+          do {
+            let result = try await api.schedule(spec: specArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      scheduleChannel.setMessageHandler(nil)
+    }
+    let cancelChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.cancel\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      cancelChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let alarmIdArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.cancel(alarmId: alarmIdArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      cancelChannel.setMessageHandler(nil)
+    }
+    /// Ids of alarms the native side currently has scheduled.
+    let scheduledAlarmIdsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.scheduledAlarmIds\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      scheduledAlarmIdsChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.scheduledAlarmIds()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      scheduledAlarmIdsChannel.setMessageHandler(nil)
+    }
+    /// The alarm that is ringing or awaiting its challenge, if any.
+    let getRingingAlarmChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.getRingingAlarm\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      getRingingAlarmChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.getRingingAlarm()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      getRingingAlarmChannel.setMessageHandler(nil)
+    }
+    /// Called after the wake-up challenge is passed. Stops sound and backups,
+    /// and schedules the next occurrence of a repeating alarm.
+    let dismissChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.dismiss\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      dismissChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let alarmIdArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.dismiss(alarmId: alarmIdArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      dismissChannel.setMessageHandler(nil)
+    }
+    /// Returns false if no snoozes are left.
+    let snoozeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.snooze\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      snoozeChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let alarmIdArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.snooze(alarmId: alarmIdArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      snoozeChannel.setMessageHandler(nil)
+    }
+    /// Rings [alarmId]'s escalation in [seconds] seconds, for the "test my
+    /// alarm" button. Uses the same path as a real alarm.
+    let scheduleTestChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.scheduleTest\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      scheduleTestChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let specArg = args[0] as! AlarmSpec
+        let secondsArg = args[1] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.scheduleTest(spec: specArg, seconds: secondsArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      scheduleTestChannel.setMessageHandler(nil)
+    }
     let getCapabilitiesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.getCapabilities\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       getCapabilitiesChannel.setMessageHandler { _, reply in
@@ -495,6 +922,44 @@ class AlarmEngineHostApiSetup {
       }
     } else {
       requestAlarmAuthorizationChannel.setMessageHandler(nil)
+    }
+  }
+}
+
+/// Generated protocol from Pigeon that represents Flutter messages that can be called from Swift.
+protocol AlarmEngineFlutterApiProtocol {
+  /// The native side started ringing, or moved to a new stage.
+  @MainActor func onRingingChanged(alarm alarmArg: RingingAlarm?) async throws
+}
+class AlarmEngineFlutterApi: AlarmEngineFlutterApiProtocol {
+  private let binaryMessenger: FlutterBinaryMessenger
+  private let messageChannelSuffix: String
+  init(binaryMessenger: FlutterBinaryMessenger, messageChannelSuffix: String = "") {
+    self.binaryMessenger = binaryMessenger
+    self.messageChannelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+  }
+  var codec: MessagesPigeonCodec {
+    return MessagesPigeonCodec.shared
+  }
+  /// The native side started ringing, or moved to a new stage.
+  @MainActor func onRingingChanged(alarm alarmArg: RingingAlarm?) async throws {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.alarm_engine.AlarmEngineFlutterApi.onRingingChanged\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([alarmArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else {
+          continuation.resume()
+        }
+      }
     }
   }
 }

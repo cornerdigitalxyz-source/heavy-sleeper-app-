@@ -1,4 +1,4 @@
-# Heavy Sleeper
+# Wakara
 
 A sleep and wake-up app for Android and iOS, built for people who sleep through ordinary alarms.
 
@@ -6,15 +6,18 @@ Plan, platform research and feature spec: see the Phase 1 document linked in the
 
 ## Status
 
-This is the **foundation build** (phases 4 and 5). What works today:
+Built so far (phases 4 to 6):
 
 - App shell with the five tabs (Home, Sleep, Alarm, Insights, Profile), night and day themes.
-- Alarm reliability screen: reads the real permission and settings state on Android and iOS and opens the right system screen to fix each item.
-- Device capability detection (torch, vibration, motion, step counter, microphone, proximity, light sensor, AlarmKit).
-- Local database (Drift / SQLite) with the full schema from the plan; settings are stored there.
-- Tested shared logic: DST-safe alarm times, the 5-stage escalation planner, the iOS backup-alarm chain, sleep debt and consistency.
+- Alarm reliability screen that reads real permission and settings state and opens the right system screen.
+- Device capability detection.
+- **Alarms (Android):** create, edit, delete; weekday schedules; exact scheduling with `setAlarmClock`; restore after reboot, app update, clock and time-zone changes; 5-stage escalation (sound, alarm-volume ramp, vibration, torch, spoken message); full-screen ringing over the lock screen; snooze limits; backup alarms; maths and memory challenges before dismissal; "Test my alarm in 1 minute".
+- **Alarms (iPhone, iOS 26+):** AlarmKit scheduling that rings through silent mode and Focus; backup alarms every 3 minutes that stop only when the challenge is completed in the app; in-app snooze. iPhone limits: system sound only, no app-controlled volume, torch or vibration while ringing, no snooze button on the lock screen yet.
+- Tested shared logic: DST-safe alarm times, escalation planner, sleep debt and consistency, challenges.
 
-**Not built yet** (the app labels these as "Not built yet"): creating and ringing alarms, wake-up challenges, sleep sounds, sleep monitoring, health integrations, insights screens, personalisation, accounts, subscriptions.
+**Not built yet:** camera, step, shake and voice challenges; wake-up check after dismissal; custom escalation profiles; custom sounds on iPhone; sleep sounds; sleep monitoring; health integrations; insights screens; personalisation; accounts; subscriptions.
+
+**Not yet verified on real phones:** everything native is compiled and unit-tested in CI, but the alarm behaviour still needs the manual checks in `docs/testing.md` on physical Android phones and iPhones.
 
 ## Layout
 
@@ -43,6 +46,7 @@ iOS builds need macOS. The CI workflow builds iOS on a GitHub-hosted Mac; instal
 | Run tests | `flutter test` |
 | Regenerate database code after editing `database.dart` | `dart run build_runner build --delete-conflicting-outputs` |
 | Regenerate the native bridge after editing `pigeon/messages.dart` | in `packages/alarm_engine/`: `dart run pigeon --input pigeon/messages.dart` |
+| Regenerate the built-in alarm sounds | repo root: `python3 tools/generate_alarm_sounds.py` |
 
 ## Principles
 

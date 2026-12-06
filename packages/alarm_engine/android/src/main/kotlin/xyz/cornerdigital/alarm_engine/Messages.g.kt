@@ -21,6 +21,9 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 private object MessagesPigeonUtils {
 
+  fun createConnectionError(channelName: String): FlutterError {
+    return FlutterError("channel-error",  "Unable to establish connection on channel: '$channelName'.", "")  }
+
   fun wrapResult(result: Any?): List<Any?> {
     return listOf(result)
   }
@@ -377,6 +380,259 @@ data class DeviceCapabilities (
     return "DeviceCapabilities(platform=$platform, osVersion=$osVersion, sdkInt=$sdkInt, manufacturer=$manufacturer, model=$model, hasFlash=$hasFlash, hasVibrator=$hasVibrator, hasAmplitudeControl=$hasAmplitudeControl, hasAccelerometer=$hasAccelerometer, hasGyroscope=$hasGyroscope, hasProximity=$hasProximity, hasLightSensor=$hasLightSensor, hasStepCounter=$hasStepCounter, hasMicrophone=$hasMicrophone, alarmKitAvailable=$alarmKitAvailable)"
   }
 }
+
+/**
+ * One escalation stage, as the native engine needs it.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class NativeStage (
+  val name: String,
+  val startAfterSeconds: Long,
+  val soundId: String,
+  val startVolume: Double,
+  val endVolume: Double,
+  val rampSeconds: Long,
+  /** 0 off, 1 gentle, 2 strong, 3 maximum. */
+  val vibrationLevel: Long,
+  val torch: Boolean,
+  val screenFlash: Boolean,
+  val spokenMessage: String? = null,
+  val requiresChallenge: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): NativeStage {
+      val name = pigeonVar_list[0] as String
+      val startAfterSeconds = pigeonVar_list[1] as Long
+      val soundId = pigeonVar_list[2] as String
+      val startVolume = pigeonVar_list[3] as Double
+      val endVolume = pigeonVar_list[4] as Double
+      val rampSeconds = pigeonVar_list[5] as Long
+      val vibrationLevel = pigeonVar_list[6] as Long
+      val torch = pigeonVar_list[7] as Boolean
+      val screenFlash = pigeonVar_list[8] as Boolean
+      val spokenMessage = pigeonVar_list[9] as String?
+      val requiresChallenge = pigeonVar_list[10] as Boolean
+      return NativeStage(name, startAfterSeconds, soundId, startVolume, endVolume, rampSeconds, vibrationLevel, torch, screenFlash, spokenMessage, requiresChallenge)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      name,
+      startAfterSeconds,
+      soundId,
+      startVolume,
+      endVolume,
+      rampSeconds,
+      vibrationLevel,
+      torch,
+      screenFlash,
+      spokenMessage,
+      requiresChallenge,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as NativeStage
+    return MessagesPigeonUtils.deepEquals(this.name, other.name) && MessagesPigeonUtils.deepEquals(this.startAfterSeconds, other.startAfterSeconds) && MessagesPigeonUtils.deepEquals(this.soundId, other.soundId) && MessagesPigeonUtils.deepEquals(this.startVolume, other.startVolume) && MessagesPigeonUtils.deepEquals(this.endVolume, other.endVolume) && MessagesPigeonUtils.deepEquals(this.rampSeconds, other.rampSeconds) && MessagesPigeonUtils.deepEquals(this.vibrationLevel, other.vibrationLevel) && MessagesPigeonUtils.deepEquals(this.torch, other.torch) && MessagesPigeonUtils.deepEquals(this.screenFlash, other.screenFlash) && MessagesPigeonUtils.deepEquals(this.spokenMessage, other.spokenMessage) && MessagesPigeonUtils.deepEquals(this.requiresChallenge, other.requiresChallenge)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.name)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.startAfterSeconds)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.soundId)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.startVolume)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.endVolume)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.rampSeconds)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.vibrationLevel)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.torch)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.screenFlash)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.spokenMessage)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.requiresChallenge)
+    return result
+  }
+  override fun toString(): String {
+    return "NativeStage(name=$name, startAfterSeconds=$startAfterSeconds, soundId=$soundId, startVolume=$startVolume, endVolume=$endVolume, rampSeconds=$rampSeconds, vibrationLevel=$vibrationLevel, torch=$torch, screenFlash=$screenFlash, spokenMessage=$spokenMessage, requiresChallenge=$requiresChallenge)"
+  }
+}
+
+/**
+ * Everything the native side needs to ring an alarm without Flutter running.
+ *
+ * The native side computes ring times from [hour], [minute] and [weekdays]
+ * in the device's current time zone, so it can reschedule repeating alarms,
+ * and recover after reboots and time-zone changes, on its own.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class AlarmSpec (
+  val alarmId: Long,
+  val label: String,
+  val hour: Long,
+  val minute: Long,
+  /** ISO weekdays, 1 = Monday. Empty = one-off. */
+  val weekdays: List<Long>,
+  val stages: List<NativeStage>,
+  /** none, math, memory */
+  val challengeType: String,
+  /** 1 easy, 2 medium, 3 hard. */
+  val challengeDifficulty: Long,
+  val snoozeMinutes: Long,
+  /** 0 disables snooze. */
+  val maxSnoozes: Long,
+  /** Backup alarms after the ring time, cancelled only when dismissed in app. */
+  val backupIntervalMinutes: Long,
+  val backupCount: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): AlarmSpec {
+      val alarmId = pigeonVar_list[0] as Long
+      val label = pigeonVar_list[1] as String
+      val hour = pigeonVar_list[2] as Long
+      val minute = pigeonVar_list[3] as Long
+      val weekdays = pigeonVar_list[4] as List<Long>
+      val stages = pigeonVar_list[5] as List<NativeStage>
+      val challengeType = pigeonVar_list[6] as String
+      val challengeDifficulty = pigeonVar_list[7] as Long
+      val snoozeMinutes = pigeonVar_list[8] as Long
+      val maxSnoozes = pigeonVar_list[9] as Long
+      val backupIntervalMinutes = pigeonVar_list[10] as Long
+      val backupCount = pigeonVar_list[11] as Long
+      return AlarmSpec(alarmId, label, hour, minute, weekdays, stages, challengeType, challengeDifficulty, snoozeMinutes, maxSnoozes, backupIntervalMinutes, backupCount)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      alarmId,
+      label,
+      hour,
+      minute,
+      weekdays,
+      stages,
+      challengeType,
+      challengeDifficulty,
+      snoozeMinutes,
+      maxSnoozes,
+      backupIntervalMinutes,
+      backupCount,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as AlarmSpec
+    return MessagesPigeonUtils.deepEquals(this.alarmId, other.alarmId) && MessagesPigeonUtils.deepEquals(this.label, other.label) && MessagesPigeonUtils.deepEquals(this.hour, other.hour) && MessagesPigeonUtils.deepEquals(this.minute, other.minute) && MessagesPigeonUtils.deepEquals(this.weekdays, other.weekdays) && MessagesPigeonUtils.deepEquals(this.stages, other.stages) && MessagesPigeonUtils.deepEquals(this.challengeType, other.challengeType) && MessagesPigeonUtils.deepEquals(this.challengeDifficulty, other.challengeDifficulty) && MessagesPigeonUtils.deepEquals(this.snoozeMinutes, other.snoozeMinutes) && MessagesPigeonUtils.deepEquals(this.maxSnoozes, other.maxSnoozes) && MessagesPigeonUtils.deepEquals(this.backupIntervalMinutes, other.backupIntervalMinutes) && MessagesPigeonUtils.deepEquals(this.backupCount, other.backupCount)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.alarmId)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.label)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.hour)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.minute)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.weekdays)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.stages)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.challengeType)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.challengeDifficulty)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.snoozeMinutes)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.maxSnoozes)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.backupIntervalMinutes)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.backupCount)
+    return result
+  }
+  override fun toString(): String {
+    return "AlarmSpec(alarmId=$alarmId, label=$label, hour=$hour, minute=$minute, weekdays=$weekdays, stages=$stages, challengeType=$challengeType, challengeDifficulty=$challengeDifficulty, snoozeMinutes=$snoozeMinutes, maxSnoozes=$maxSnoozes, backupIntervalMinutes=$backupIntervalMinutes, backupCount=$backupCount)"
+  }
+}
+
+/**
+ * An alarm that is ringing, or (iOS) waiting for its wake-up challenge.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class RingingAlarm (
+  val alarmId: Long,
+  val label: String,
+  val ringAtEpochMs: Long,
+  val currentStage: Long,
+  val stageCount: Long,
+  val screenFlash: Boolean,
+  val challengeType: String,
+  val challengeDifficulty: Long,
+  val snoozesLeft: Long,
+  val snoozeMinutes: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): RingingAlarm {
+      val alarmId = pigeonVar_list[0] as Long
+      val label = pigeonVar_list[1] as String
+      val ringAtEpochMs = pigeonVar_list[2] as Long
+      val currentStage = pigeonVar_list[3] as Long
+      val stageCount = pigeonVar_list[4] as Long
+      val screenFlash = pigeonVar_list[5] as Boolean
+      val challengeType = pigeonVar_list[6] as String
+      val challengeDifficulty = pigeonVar_list[7] as Long
+      val snoozesLeft = pigeonVar_list[8] as Long
+      val snoozeMinutes = pigeonVar_list[9] as Long
+      return RingingAlarm(alarmId, label, ringAtEpochMs, currentStage, stageCount, screenFlash, challengeType, challengeDifficulty, snoozesLeft, snoozeMinutes)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      alarmId,
+      label,
+      ringAtEpochMs,
+      currentStage,
+      stageCount,
+      screenFlash,
+      challengeType,
+      challengeDifficulty,
+      snoozesLeft,
+      snoozeMinutes,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as RingingAlarm
+    return MessagesPigeonUtils.deepEquals(this.alarmId, other.alarmId) && MessagesPigeonUtils.deepEquals(this.label, other.label) && MessagesPigeonUtils.deepEquals(this.ringAtEpochMs, other.ringAtEpochMs) && MessagesPigeonUtils.deepEquals(this.currentStage, other.currentStage) && MessagesPigeonUtils.deepEquals(this.stageCount, other.stageCount) && MessagesPigeonUtils.deepEquals(this.screenFlash, other.screenFlash) && MessagesPigeonUtils.deepEquals(this.challengeType, other.challengeType) && MessagesPigeonUtils.deepEquals(this.challengeDifficulty, other.challengeDifficulty) && MessagesPigeonUtils.deepEquals(this.snoozesLeft, other.snoozesLeft) && MessagesPigeonUtils.deepEquals(this.snoozeMinutes, other.snoozeMinutes)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.alarmId)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.label)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.ringAtEpochMs)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.currentStage)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.stageCount)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.screenFlash)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.challengeType)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.challengeDifficulty)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.snoozesLeft)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.snoozeMinutes)
+    return result
+  }
+  override fun toString(): String {
+    return "RingingAlarm(alarmId=$alarmId, label=$label, ringAtEpochMs=$ringAtEpochMs, currentStage=$currentStage, stageCount=$stageCount, screenFlash=$screenFlash, challengeType=$challengeType, challengeDifficulty=$challengeDifficulty, snoozesLeft=$snoozesLeft, snoozeMinutes=$snoozeMinutes)"
+  }
+}
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -393,6 +649,21 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       131.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           DeviceCapabilities.fromList(it)
+        }
+      }
+      132.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          NativeStage.fromList(it)
+        }
+      }
+      133.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          AlarmSpec.fromList(it)
+        }
+      }
+      134.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          RingingAlarm.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -412,6 +683,18 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(131)
         writeValue(stream, value.toList())
       }
+      is NativeStage -> {
+        stream.write(132)
+        writeValue(stream, value.toList())
+      }
+      is AlarmSpec -> {
+        stream.write(133)
+        writeValue(stream, value.toList())
+      }
+      is RingingAlarm -> {
+        stream.write(134)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -420,6 +703,25 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
 
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface AlarmEngineHostApi {
+  /** Schedules or replaces an alarm. Returns the next ring time (epoch ms). */
+  suspend fun schedule(spec: AlarmSpec): Long
+  suspend fun cancel(alarmId: Long)
+  /** Ids of alarms the native side currently has scheduled. */
+  suspend fun scheduledAlarmIds(): List<Long>
+  /** The alarm that is ringing or awaiting its challenge, if any. */
+  fun getRingingAlarm(): RingingAlarm?
+  /**
+   * Called after the wake-up challenge is passed. Stops sound and backups,
+   * and schedules the next occurrence of a repeating alarm.
+   */
+  suspend fun dismiss(alarmId: Long)
+  /** Returns false if no snoozes are left. */
+  suspend fun snooze(alarmId: Long): Boolean
+  /**
+   * Rings [alarmId]'s escalation in [seconds] seconds, for the "test my
+   * alarm" button. Uses the same path as a real alarm.
+   */
+  suspend fun scheduleTest(spec: AlarmSpec, seconds: Long)
   fun getCapabilities(): DeviceCapabilities
   /** Current state of every reliability item for this platform. */
   suspend fun getReliabilityChecks(): List<ReliabilityCheck>
@@ -440,6 +742,137 @@ interface AlarmEngineHostApi {
     @JvmOverloads
     fun setUp(binaryMessenger: BinaryMessenger, api: AlarmEngineHostApi?, messageChannelSuffix: String = "") {
       val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.schedule$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val specArg = args[0] as AlarmSpec
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.schedule(specArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.cancel$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val alarmIdArg = args[0] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.cancel(alarmIdArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.scheduledAlarmIds$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.scheduledAlarmIds())
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.getRingingAlarm$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getRingingAlarm())
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.dismiss$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val alarmIdArg = args[0] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.dismiss(alarmIdArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.snooze$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val alarmIdArg = args[0] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.snooze(alarmIdArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.scheduleTest$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val specArg = args[0] as AlarmSpec
+            val secondsArg = args[1] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.scheduleTest(specArg, secondsArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
       run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.alarm_engine.AlarmEngineHostApi.getCapabilities$separatedMessageChannelSuffix", codec)
         if (api != null) {
@@ -505,6 +938,35 @@ interface AlarmEngineHostApi {
         } else {
           channel.setMessageHandler(null)
         }
+      }
+    }
+  }
+}
+/** Generated class from Pigeon that represents Flutter messages that can be called from Kotlin. */
+class AlarmEngineFlutterApi(private val binaryMessenger: BinaryMessenger, private val messageChannelSuffix: String = "") {
+  companion object {
+    /** The codec used by AlarmEngineFlutterApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      MessagesPigeonCodec()
+    }
+  }
+  /** The native side started ringing, or moved to a new stage. */
+  suspend fun onRingingChanged(alarmArg: RingingAlarm?)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.alarm_engine.AlarmEngineFlutterApi.onRingingChanged$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(alarmArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
+        } 
       }
     }
   }

@@ -1,5 +1,6 @@
 package xyz.cornerdigital.alarm_engine
 
+import android.app.Activity
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Context
@@ -15,23 +16,107 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 /**
- * Native side of the alarm engine.
- *
- * Foundation phase: device capabilities and the reliability checklist.
- * Scheduling, ringing and boot recovery are added in the alarm-engine phase.
+ * Native side of the alarm engine: capabilities, reliability checks, and
+ * scheduling/ringing through [AlarmScheduler] and [AlarmService].
  */
-class AlarmEnginePlugin : FlutterPlugin, AlarmEngineHostApi {
+class AlarmEnginePlugin : FlutterPlugin, ActivityAware, AlarmEngineHostApi {
     private lateinit var context: Context
+    private var flutterApi: AlarmEngineFlutterApi? = null
+    private var activity: Activity? = null
+    private val scope = CoroutineScope(Dispatchers.Main)
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         AlarmEngineHostApi.setUp(binding.binaryMessenger, this)
+        flutterApi = AlarmEngineFlutterApi(binding.binaryMessenger)
+        AlarmNotifications.ensureChannels(context)
+        AlarmService.listener = { state ->
+            scope.launch {
+                applyLockScreenFlags(state != null)
+                try {
+                    flutterApi?.onRingingChanged(state)
+                } catch (e: Exception) {
+                    // Flutter side not listening yet; it reads getRingingAlarm() on start.
+                }
+            }
+        }
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         AlarmEngineHostApi.setUp(binding.binaryMessenger, null)
+        AlarmService.listener = null
+        flutterApi = null
+    }
+
+    // ---------------------------------------------------------------- activity
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        activity = binding.activity
+        applyLockScreenFlags(AlarmService.ringingState != null)
+    }
+
+    override fun onDetachedFromActivityForConfigChanges() { activity = null }
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
+        onAttachedToActivity(binding)
+    }
+
+    override fun onDetachedFromActivity() { activity = null }
+
+    /** Shows the app over the lock screen only while an alarm is ringing. */
+    private fun applyLockScreenFlags(ringing: Boolean) {
+        val a = activity ?: return
+        a.setShowWhenLocked(ringing)
+        a.setTurnScreenOn(ringing)
+    }
+
+    // ---------------------------------------------------------------- alarms
+
+    override suspend fun schedule(spec: AlarmSpec): Long {
+        val scheduler = AlarmScheduler(context)
+        if (!scheduler.canScheduleExact()) {
+            throw FlutterError("exact_alarm_denied", "Exact alarm permission is off", null)
+        }
+        return scheduler.scheduleNext(spec, ZonedDateTime.now(ZoneId.systemDefault()))
+    }
+
+    override suspend fun cancel(alarmId: Long) {
+        AlarmScheduler(context).cancel(alarmId)
+        if (AlarmService.ringingState?.alarmId == alarmId) {
+            AlarmService.sendAction(context, AlarmService.ACTION_DISMISS, alarmId)
+        }
+    }
+
+    override suspend fun scheduledAlarmIds(): List<Long> = AlarmScheduler(context).scheduledIds()
+
+    override fun getRingingAlarm(): RingingAlarm? = AlarmService.ringingState
+
+    override suspend fun dismiss(alarmId: Long) {
+        AlarmService.sendAction(context, AlarmService.ACTION_DISMISS, alarmId)
+    }
+
+    override suspend fun snooze(alarmId: Long): Boolean {
+        val entry = AlarmStore(context).get(alarmId) ?: return false
+        if (entry.snoozesUsed >= entry.spec.maxSnoozes) return false
+        AlarmService.sendAction(context, AlarmService.ACTION_SNOOZE, alarmId)
+        return true
+    }
+
+    override suspend fun scheduleTest(spec: AlarmSpec, seconds: Long) {
+        val scheduler = AlarmScheduler(context)
+        if (!scheduler.canScheduleExact()) {
+            throw FlutterError("exact_alarm_denied", "Exact alarm permission is off", null)
+        }
+        scheduler.scheduleAt(spec, System.currentTimeMillis() + seconds * 1000L, isTest = true)
     }
 
     // ---------------------------------------------------------------- capabilities

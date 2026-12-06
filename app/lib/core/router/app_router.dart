@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/alarm/alarm_editor_screen.dart';
 import '../../features/alarm/alarm_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/insights/insights_screen.dart';
@@ -45,6 +46,13 @@ GoRouter buildRouter() => GoRouter(
       ],
     ),
     GoRoute(path: '/reliability', builder: (_, _) => const ReliabilityScreen()),
+    GoRoute(path: '/alarm/new', builder: (_, _) => const AlarmEditorScreen()),
+    GoRoute(
+      path: '/alarm/:id',
+      builder: (_, state) => AlarmEditorScreen(
+        alarmId: int.tryParse(state.pathParameters['id'] ?? ''),
+      ),
+    ),
   ],
 );
 

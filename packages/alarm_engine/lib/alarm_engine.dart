@@ -1,14 +1,17 @@
 /// Native alarm engine for the heavy-sleeper app.
-///
-/// Implemented: device capabilities and reliability checks.
-/// Not implemented yet: scheduling, ringing, escalation and backup alarms.
 library;
 
 import 'alarm_engine_platform_interface.dart';
 import 'src/messages.g.dart';
 
 export 'src/messages.g.dart'
-    show CheckState, DeviceCapabilities, ReliabilityCheck;
+    show
+        AlarmSpec,
+        CheckState,
+        DeviceCapabilities,
+        NativeStage,
+        ReliabilityCheck,
+        RingingAlarm;
 export 'alarm_engine_platform_interface.dart' show AlarmEnginePlatform;
 
 class AlarmEngine {
@@ -26,4 +29,23 @@ class AlarmEngine {
 
   Future<CheckState> requestAlarmAuthorization() =>
       _platform.requestAlarmAuthorization();
+
+  /// Schedules or replaces an alarm. Returns the next ring time.
+  Future<DateTime> schedule(AlarmSpec spec) async =>
+      DateTime.fromMillisecondsSinceEpoch(await _platform.schedule(spec));
+
+  Future<void> cancel(int alarmId) => _platform.cancel(alarmId);
+
+  Future<List<int>> scheduledAlarmIds() => _platform.scheduledAlarmIds();
+
+  Future<RingingAlarm?> getRingingAlarm() => _platform.getRingingAlarm();
+
+  Future<void> dismiss(int alarmId) => _platform.dismiss(alarmId);
+
+  Future<bool> snooze(int alarmId) => _platform.snooze(alarmId);
+
+  Future<void> scheduleTest(AlarmSpec spec, {int seconds = 60}) =>
+      _platform.scheduleTest(spec, seconds);
+
+  Stream<RingingAlarm?> get ringingChanges => _platform.ringingChanges;
 }

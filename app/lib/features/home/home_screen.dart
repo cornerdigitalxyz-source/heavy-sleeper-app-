@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/providers/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../alarm/alarm_format.dart';
 import '../insights/domain/sleep_stats.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -26,12 +27,20 @@ class HomeScreen extends ConsumerWidget {
             icon: Icons.alarm,
             title: 'Next wake-up',
             body: alarms.when(
-              data: (list) => list.isEmpty
-                  ? 'No alarms set. Alarm creation arrives with the alarm engine.'
-                  : '${list.length} alarm(s) saved. Ringing is not active yet.',
+              data: (list) {
+                if (list.isEmpty) {
+                  return 'No alarms set. Add one in the Alarm tab.';
+                }
+                final next = list
+                    .map(nextRingOf)
+                    .reduce((a, b) => a.isBefore(b) ? a : b);
+                return '${hhmm(next.hour, next.minute)}, '
+                    '${describeCountdown(next.difference(DateTime.now()))}';
+              },
               loading: () => '...',
               error: (e, _) => 'Could not load alarms.',
             ),
+            onTap: () => context.go('/alarm'),
           ),
           const SizedBox(height: 12),
           const _InfoCard(
@@ -121,31 +130,37 @@ class _InfoCard extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.body,
+    this.onTap,
   });
   final IconData icon;
   final String title;
   final String body;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(20),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 6),
-                Text(body),
-              ],
+    child: InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 6),
+                  Text(body),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );
