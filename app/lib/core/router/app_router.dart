@@ -7,6 +7,8 @@ import '../../features/home/home_screen.dart';
 import '../../features/insights/insights_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/reliability/reliability_screen.dart';
+import '../../features/sleep/breathing/breathing_screen.dart';
+import '../../features/sleep/guided/guided_screen.dart';
 import '../../features/sleep/sleep_screen.dart';
 
 GoRouter buildRouter() => GoRouter(
@@ -46,6 +48,11 @@ GoRouter buildRouter() => GoRouter(
       ],
     ),
     GoRoute(path: '/reliability', builder: (_, _) => const ReliabilityScreen()),
+    GoRoute(
+      path: '/sleep/breathing',
+      builder: (_, _) => const BreathingScreen(),
+    ),
+    GoRoute(path: '/sleep/guided', builder: (_, _) => const GuidedScreen()),
     GoRoute(path: '/alarm/new', builder: (_, _) => const AlarmEditorScreen()),
     GoRoute(
       path: '/alarm/:id',

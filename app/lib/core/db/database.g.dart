@@ -2576,6 +2576,313 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   }
 }
 
+class $SoundMixesTable extends SoundMixes
+    with TableInfo<$SoundMixesTable, SavedMix> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SoundMixesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 60,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _volumesJsonMeta = const VerificationMeta(
+    'volumesJson',
+  );
+  @override
+  late final GeneratedColumn<String> volumesJson = GeneratedColumn<String>(
+    'volumes_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, volumesJson, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sound_mixes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedMix> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('volumes_json')) {
+      context.handle(
+        _volumesJsonMeta,
+        volumesJson.isAcceptableOrUnknown(
+          data['volumes_json']!,
+          _volumesJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_volumesJsonMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SavedMix map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedMix(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      volumesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}volumes_json'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SoundMixesTable createAlias(String alias) {
+    return $SoundMixesTable(attachedDatabase, alias);
+  }
+}
+
+class SavedMix extends DataClass implements Insertable<SavedMix> {
+  final int id;
+  final String name;
+  final String volumesJson;
+  final DateTime createdAt;
+  const SavedMix({
+    required this.id,
+    required this.name,
+    required this.volumesJson,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['volumes_json'] = Variable<String>(volumesJson);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SoundMixesCompanion toCompanion(bool nullToAbsent) {
+    return SoundMixesCompanion(
+      id: Value(id),
+      name: Value(name),
+      volumesJson: Value(volumesJson),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SavedMix.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedMix(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      volumesJson: serializer.fromJson<String>(json['volumesJson']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'volumesJson': serializer.toJson<String>(volumesJson),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SavedMix copyWith({
+    int? id,
+    String? name,
+    String? volumesJson,
+    DateTime? createdAt,
+  }) => SavedMix(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    volumesJson: volumesJson ?? this.volumesJson,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SavedMix copyWithCompanion(SoundMixesCompanion data) {
+    return SavedMix(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      volumesJson: data.volumesJson.present
+          ? data.volumesJson.value
+          : this.volumesJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedMix(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('volumesJson: $volumesJson, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, volumesJson, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedMix &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.volumesJson == this.volumesJson &&
+          other.createdAt == this.createdAt);
+}
+
+class SoundMixesCompanion extends UpdateCompanion<SavedMix> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> volumesJson;
+  final Value<DateTime> createdAt;
+  const SoundMixesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.volumesJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  SoundMixesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String volumesJson,
+    required DateTime createdAt,
+  }) : name = Value(name),
+       volumesJson = Value(volumesJson),
+       createdAt = Value(createdAt);
+  static Insertable<SavedMix> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? volumesJson,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (volumesJson != null) 'volumes_json': volumesJson,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  SoundMixesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? volumesJson,
+    Value<DateTime>? createdAt,
+  }) {
+    return SoundMixesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      volumesJson: volumesJson ?? this.volumesJson,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (volumesJson.present) {
+      map['volumes_json'] = Variable<String>(volumesJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SoundMixesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('volumesJson: $volumesJson, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2588,6 +2895,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DisturbanceEventsTable disturbanceEvents =
       $DisturbanceEventsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $SoundMixesTable soundMixes = $SoundMixesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2600,6 +2908,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sleepSessions,
     disturbanceEvents,
     appSettings,
+    soundMixes,
   ];
 }
 
@@ -4908,6 +5217,184 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSetting,
       PrefetchHooks Function()
     >;
+typedef $$SoundMixesTableCreateCompanionBuilder = SoundMixesCompanion Function({
+  Value<int> id,
+  required String name,
+  required String volumesJson,
+  required DateTime createdAt,
+});
+typedef $$SoundMixesTableUpdateCompanionBuilder = SoundMixesCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<String> volumesJson,
+  Value<DateTime> createdAt,
+});
+
+class $$SoundMixesTableFilterComposer
+    extends Composer<_$AppDatabase, $SoundMixesTable> {
+  $$SoundMixesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get volumesJson => $composableBuilder(
+    column: $table.volumesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SoundMixesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SoundMixesTable> {
+  $$SoundMixesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get volumesJson => $composableBuilder(
+    column: $table.volumesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SoundMixesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SoundMixesTable> {
+  $$SoundMixesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get volumesJson => $composableBuilder(
+    column: $table.volumesJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$SoundMixesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SoundMixesTable,
+          SavedMix,
+          $$SoundMixesTableFilterComposer,
+          $$SoundMixesTableOrderingComposer,
+          $$SoundMixesTableAnnotationComposer,
+          $$SoundMixesTableCreateCompanionBuilder,
+          $$SoundMixesTableUpdateCompanionBuilder,
+          (SavedMix, BaseReferences<_$AppDatabase, $SoundMixesTable, SavedMix>),
+          SavedMix,
+          PrefetchHooks Function()
+        > {
+  $$SoundMixesTableTableManager(_$AppDatabase db, $SoundMixesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SoundMixesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SoundMixesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SoundMixesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> volumesJson = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SoundMixesCompanion(
+                id: id,
+                name: name,
+                volumesJson: volumesJson,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String volumesJson,
+                required DateTime createdAt,
+              }) => SoundMixesCompanion.insert(
+                id: id,
+                name: name,
+                volumesJson: volumesJson,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SoundMixesTable, SavedMix>(table),
+                  BaseReferences<_$AppDatabase, $SoundMixesTable, SavedMix>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SoundMixesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SoundMixesTable,
+      SavedMix,
+      $$SoundMixesTableFilterComposer,
+      $$SoundMixesTableOrderingComposer,
+      $$SoundMixesTableAnnotationComposer,
+      $$SoundMixesTableCreateCompanionBuilder,
+      $$SoundMixesTableUpdateCompanionBuilder,
+      (SavedMix, BaseReferences<_$AppDatabase, $SoundMixesTable, SavedMix>),
+      SavedMix,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4926,4 +5413,6 @@ class $AppDatabaseManager {
       $$DisturbanceEventsTableTableManager(_db, _db.disturbanceEvents);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$SoundMixesTableTableManager get soundMixes =>
+      $$SoundMixesTableTableManager(_db, _db.soundMixes);
 }

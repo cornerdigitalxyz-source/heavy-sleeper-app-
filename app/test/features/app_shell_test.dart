@@ -6,6 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:heavy_sleeper/app.dart';
 import 'package:heavy_sleeper/core/db/database.dart';
 import 'package:heavy_sleeper/core/providers/providers.dart';
+import 'package:heavy_sleeper/features/sleep/sounds/mixer_controller.dart';
+
+import 'mixer_controller_test.dart' show FakeBackend;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -115,10 +119,11 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  Widget app(FakeEngine engine) => ProviderScope(
+  Widget app(FakeEngine engine, {FakeBackend? sounds}) => ProviderScope(
     overrides: [
       databaseProvider.overrideWithValue(db),
       alarmEngineProvider.overrideWithValue(engine),
+      mixerBackendProvider.overrideWithValue(sounds ?? FakeBackend()),
     ],
     child: const HeavySleeperApp(),
   );
@@ -298,4 +303,28 @@ void main() {
       await finish(tester);
     },
   );
+
+  testWidgets('sleep tab mixes sounds and plays them', (tester) async {
+    await tallScreen(tester);
+    final sounds = FakeBackend();
+    await tester.pumpWidget(app(FakeEngine(const []), sounds: sounds));
+    await settleAsync(tester);
+    await tester.tap(find.text('Sleep').last);
+    await settleAsync(tester);
+
+    await tester.tap(find.text('Rain'));
+    await tester.tap(find.text('Ocean waves'));
+    await settleAsync(tester);
+    expect(find.text('Custom mix'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('mixer-play')));
+    await settleAsync(tester);
+    expect(sounds.playing, isTrue);
+    expect(sounds.gains.keys.toSet(), {'rain', 'ocean_waves'});
+
+    await tester.tap(find.byKey(const Key('mixer-play')));
+    await settleAsync(tester);
+    expect(sounds.playing, isFalse);
+    await finish(tester);
+  });
 }

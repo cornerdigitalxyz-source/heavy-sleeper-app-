@@ -87,6 +87,15 @@ class AppSettings extends Table {
   Set<Column> get primaryKey => {key};
 }
 
+/// Sound mixes the user saved. volumes is JSON: {"rain": 0.8, ...}.
+@DataClassName('SavedMix')
+class SoundMixes extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 60)();
+  TextColumn get volumesJson => text()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 @DriftDatabase(
   tables: [
     Alarms,
@@ -96,6 +105,7 @@ class AppSettings extends Table {
     SleepSessions,
     DisturbanceEvents,
     AppSettings,
+    SoundMixes,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -103,10 +113,13 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'heavy_sleeper'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(soundMixes);
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
@@ -129,6 +142,24 @@ class AppDatabase extends _$AppDatabase {
   Future<void> setSetting(String key, String value) => into(
     appSettings,
   ).insertOnConflictUpdate(AppSettingsCompanion.insert(key: key, value: value));
+
+  // ------------------------------------------------------------ sound mixes
+
+  Stream<List<SavedMix>> watchSoundMixes() => (select(
+    soundMixes,
+  )..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).watch();
+
+  Future<int> saveSoundMix(String name, String volumesJson) =>
+      into(soundMixes).insert(
+        SoundMixesCompanion.insert(
+          name: name,
+          volumesJson: volumesJson,
+          createdAt: DateTime.now(),
+        ),
+      );
+
+  Future<void> deleteSoundMix(int id) =>
+      (delete(soundMixes)..where((t) => t.id.equals(id))).go();
 
   // ------------------------------------------------------------ alarms
 
