@@ -43,9 +43,15 @@ class RingingEngine extends AlarmEngine {
 }
 
 class FakeSpeaker implements Speaker {
+  FakeSpeaker({this.broken = false});
+  final bool broken;
   final spoken = <String>[];
   @override
-  Future<void> speak(String text) async => spoken.add(text);
+  Future<void> speak(String text) async {
+    if (broken) throw const SpeakerUnavailable('no engine');
+    spoken.add(text);
+  }
+
   @override
   Future<void> stop() async {}
 }
@@ -246,4 +252,22 @@ void main() {
     expect(speaker.spoken.length, 1, reason: 'stopped during the first pause');
     expect(slow.read(guidedProvider).playing, isFalse);
   });
+
+  test(
+    'a phone without a voice stops with advice instead of silence',
+    () async {
+      final c = ProviderContainer(
+        overrides: [
+          speakerProvider.overrideWithValue(FakeSpeaker(broken: true)),
+          guidedPauseScaleProvider.overrideWithValue(0),
+        ],
+      );
+      addTearDown(c.dispose);
+      await c.read(guidedProvider.notifier).start(guidedScripts.first);
+      final s = c.read(guidedProvider);
+      expect(s.playing, isFalse);
+      expect(s.lineIndex, 0);
+      expect(s.error, voiceHelp);
+    },
+  );
 }

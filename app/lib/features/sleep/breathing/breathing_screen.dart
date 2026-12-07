@@ -1,23 +1,27 @@
 import 'package:flutter/scheduler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'breath_cues.dart';
 import 'breathing.dart';
 
-/// Paced breathing with a growing and shrinking circle and a light haptic tap
-/// at each change of phase (on phones that support haptics).
-class BreathingScreen extends StatefulWidget {
+/// Paced breathing with a growing and shrinking circle, a soft chime or
+/// spoken cue, and a light haptic tap at each change of phase.
+class BreathingScreen extends ConsumerStatefulWidget {
   const BreathingScreen({super.key});
 
   @override
-  State<BreathingScreen> createState() => _BreathingScreenState();
+  ConsumerState<BreathingScreen> createState() => _BreathingScreenState();
 }
 
-class _BreathingScreenState extends State<BreathingScreen>
+class _BreathingScreenState extends ConsumerState<BreathingScreen>
     with SingleTickerProviderStateMixin {
   BreathPattern _pattern = breathPatterns.first;
   Duration _target = const Duration(minutes: 5);
   bool _haptics = true;
+  BreathCueMode _cueMode = BreathCueMode.chime;
+  String? _cueProblem;
 
   late final Ticker _ticker = createTicker(_onTick);
   Duration _elapsed = Duration.zero;
@@ -42,8 +46,22 @@ class _BreathingScreenState extends State<BreathingScreen>
     if (step != _lastStep) {
       _lastStep = step;
       if (_haptics) HapticFeedback.lightImpact();
+      _playCue(pos.phase);
     }
     setState(() => _elapsed = elapsed);
+  }
+
+  Future<void> _playCue(BreathPhase phase) async {
+    final mode = _cueMode;
+    final ok = await ref.read(breathCuesProvider).cue(phase, mode);
+    if (!ok && mounted && _cueProblem == null) {
+      setState(
+        () => _cueProblem = mode == BreathCueMode.voice
+            ? 'Your phone\'s voice is not available. Try Chimes, or install '
+                  'a text-to-speech voice in your phone\'s settings.'
+            : 'The chime could not play on this phone.',
+      );
+    }
   }
 
   void _start() {
@@ -52,6 +70,7 @@ class _BreathingScreenState extends State<BreathingScreen>
       _lastStep = -1;
       _running = true;
       _finished = false;
+      _cueProblem = null;
     });
     _ticker.start();
   }
@@ -101,6 +120,17 @@ class _BreathingScreenState extends State<BreathingScreen>
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
             ),
+          if (_cueProblem != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                _cueProblem!,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ),
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: _running ? _stop : _start,
@@ -141,6 +171,24 @@ class _BreathingScreenState extends State<BreathingScreen>
                         setState(() => _target = Duration(minutes: m)),
                   ),
               ],
+            ),
+            const SizedBox(height: 16),
+            Text('Sound', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            SegmentedButton<BreathCueMode>(
+              segments: [
+                for (final m in BreathCueMode.values)
+                  ButtonSegment(value: m, label: Text(m.label)),
+              ],
+              selected: {_cueMode},
+              onSelectionChanged: (v) {
+                setState(() {
+                  _cueMode = v.first;
+                  _cueProblem = null;
+                });
+                // Let people hear the choice straight away.
+                _playCue(BreathPhase.inhale);
+              },
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

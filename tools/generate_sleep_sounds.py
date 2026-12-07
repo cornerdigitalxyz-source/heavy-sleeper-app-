@@ -216,7 +216,32 @@ def write_wav(path, x):
         w.writeframes(pcm.tobytes())
 
 
+def bell(freqs, seconds=1.2, gap=0.18):
+    """Soft bell notes (sine plus a quiet octave) with a gentle attack."""
+    n = int(SR * seconds)
+    out = np.zeros(n + int(SR * gap) * len(freqs))
+    for k, f in enumerate(freqs):
+        tt = np.arange(n) / SR
+        env = (1 - np.exp(-tt / 0.02)) * np.exp(-tt / 0.45)
+        tone = np.sin(2 * np.pi * f * tt) + 0.25 * np.sin(2 * np.pi * 2 * f * tt)
+        start = int(SR * gap) * k
+        out[start:start + n] += tone * env
+    return out / np.max(np.abs(out)) * 0.5
+
+
+CUES = {
+    "breathe_in": lambda: bell([440.0, 554.4]),   # rising: A4 then C#5
+    "breathe_out": lambda: bell([554.4, 440.0]),  # falling
+    "hold": lambda: bell([392.0], seconds=0.9),   # single soft G4
+}
+
+
 if __name__ == "__main__":
+    cue_dir = os.path.join(OUT, "..", "cues")
+    os.makedirs(cue_dir, exist_ok=True)
+    for name, fn in CUES.items():
+        write_wav(os.path.join(cue_dir, f"{name}.wav"), fn())
+        print(f"cues/{name}.wav")
     os.makedirs(OUT, exist_ok=True)
     for name, fn in SOUNDS.items():
         x = fn()

@@ -83,6 +83,15 @@ class _NowReading extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(line, style: theme.textTheme.bodyLarge),
+            if (state.error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                state.error!,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             if (state.playing)
               FilledButton.icon(
